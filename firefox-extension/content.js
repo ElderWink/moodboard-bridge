@@ -1,0 +1,120 @@
+'use strict'
+
+// Retient l'endroit du dernier clic droit, puis cherche le média qui s'y trouve,
+// même caché sous un calque transparent (Instagram, Pinterest…).
+let last = null
+
+window.addEventListener('contextmenu', e => {
+  last = { target: e.composedPath()[0], x: e.clientX, y: e.clientY }
+}, true)
+
+function stackAt (x, y, root = document) {
+  const found = []
+  for (const el of root.elementsFromPoint(x, y)) {
+    const shadow = el.openOrClosedShadowRoot
+    if (shadow && shadow !== root) found.push(...stackAt(x, y, shadow))
+    found.push(el)
+  }
+  return found
+}
+
+const absolute = u => { try { return new URL(u, document.baseURI).href } catch { return null } }
+
+function fromSrcset (srcset) {
+  return [...(srcset || '').matchAll(/(\S*[^,\s])(?:\s+([\d.]+)[wx])?\s*(?:,|$)/g)]
+    .map(m => ({ url: absolute(m[1]), size: Number(m[2] || 1) }))
+    .filter(c => c.url)
+    .sort((a, b) => b.size - a.size)
+    .map(c => c.url)
+}
+
+// Version pleine taille connue de quelques sites ; l'adresse d'origine reste en secours.
+function upgrades (url) {
+  if (/^https:\/\/i\.pinimg\.com\/\d+x(\d+)?(_RS)?\//.test(url)) {
+    return [url.replace(/pinimg\.com\/[^/]+\//, 'pinimg.com/originals/'), url.replace(/pinimg\.com\/[^/]+\//, 'pinimg.com/736x/')]
+  }
+  if (/^https:\/\/pbs\.twimg\.com\/media\//.test(url)) {
+    const u = new URL(url)
+    u.searchParams.set('name', 'orig')
+    return [u.href]
+  }
+  return []
+}
+
+function imageOf (img) {
+  const current = img.currentSrc || img.src
+  if (!current) return null
+  const sets = [img.srcset]
+  if (img.parentElement?.localName === 'picture') {
+    // Seule la source réellement affichée : les autres peuvent être recadrées.
+    for (const s of img.parentElement.querySelectorAll('source')) {
+      if (fromSrcset(s.srcset).includes(current)) sets.unshift(s.srcset)
+    }
+  }
+  const largest = sets.map(fromSrcset).find(list => list.includes(current))?.[0]
+  const urls = [...upgrades(current), largest, current].filter(Boolean)
+  return { kind: 'image', urls: [...new Set(urls)] }
+}
+
+// Sur un fil d'actualité, l'adresse utile est celle de la publication, pas de la page.
+function postUrl (el) {
+  const pattern = /^https?:\/\/[^/]+\/.*(\/status\/\d+|\/(p|reel|reels|tv)\/[\w-]+|\/video\/\d+|\/comments\/\w+)/
+  if (pattern.test(location.href)) return location.href
+  for (let node = el, i = 0; node && i < 25; node = node.parentElement, i++) {
+    const link = [...node.querySelectorAll('a[href]')].find(a => pattern.test(a.href))
+    if (link) return link.href
+    if (node.localName === 'article') break
+  }
+  return location.href
+}
+
+function videoOf (video) {
+  const urls = [video.currentSrc, video.src, ...[...video.querySelectorAll('source')].map(s => s.src)].filter(Boolean)
+  const direct = [...new Set(urls)].filter(u => /^(https?|data):/.test(u) && !/\.(m3u8|mpd)(\?|$)/.test(u))
+  return { kind: 'video', urls: direct, page: postUrl(video) }
+}
+
+function backgroundOf (el) {
+  const m = getComputedStyle(el).backgroundImage.match(/url\("((?:[^"\\]|\\.)*)"\)/)
+  const url = m && absolute(m[1].replace(/\\(.)/g, '$1'))
+  return url ? { kind: 'image', urls: [...upgrades(url), url] } : null
+}
+
+function svgImageOf (el) {
+  const url = absolute(el.href?.baseVal)
+  return url ? { kind: 'image', urls: [url] } : null
+}
+
+function findMedia () {
+  if (!last) return null
+  const { target, x, y } = last
+  const stack = [...new Set([target, ...stackAt(x, y)])].filter(el => el instanceof Element)
+  const pick = (test, read) => {
+    for (const el of stack) {
+      const media = test(el) ? read(el) : null
+      if (media) return media
+    }
+    return null
+  }
+  return pick(el => el === target && el.localName === 'img', imageOf) ||
+    pick(el => el.localName === 'video', videoOf) ||
+    pick(el => el.localName === 'img', imageOf) ||
+    pick(el => el.localName === 'image', svgImageOf) ||
+    pick(el => el !== document.body && el !== document.documentElement, backgroundOf)
+}
+
+browser.runtime.onMessage.addListener(async msg => {
+  if (msg.type === 'find') {
+    const media = findMedia()
+    return media && { ...media, title: document.title }
+  }
+  if (msg.type === 'fetch') {
+    // Second essai, avec l'identité de la page : certains sites refusent le premier.
+    const get = typeof content !== 'undefined' && content.fetch ? content.fetch.bind(content) : fetch
+    const res = await get(msg.url, { credentials: msg.url.startsWith('blob:') ? 'same-origin' : 'include' })
+    if (!res.ok) throw new Error('HTTP ' + res.status)
+    return res.blob()
+  }
+  if (msg.type === 'ask-name') return window.prompt('Nom du nouveau moodboard :')
+  if (msg.type === 'open-obsidian') location.href = 'obsidian://open?vault=Moodboard'
+})

@@ -1,0 +1,63 @@
+﻿MOODBOARD : ENVOYER DES IMAGES ET VIDEOS DE FIREFOX VERS OBSIDIAN
+(Windows 10 ou 11)
+
+=== 1. INSTALLER ===
+Il faut avoir Firefox, à jour. Le reste s'installe tout seul.
+
+1. Extrais d'abord tout le ZIP (clic droit > Extraire tout).
+2. Double-clique sur INSTALLER.bat et attends la fin (quelques minutes).
+   Écran bleu de Windows ? « Informations complémentaires » > « Exécuter quand même ».
+3. Obsidian s'ouvre : clique sur « Faire confiance à l'auteur et activer les plugins ».
+4. Firefox s'ouvre : clique sur « Ajouter » pour installer l'extension.
+   Rien ne s'affiche ? Glisse le fichier .xpi de ce dossier dans une fenêtre Firefox.
+5. Recharge les onglets déjà ouverts dans Firefox (touche F5).
+
+=== 2. ENVOYER UNE IMAGE OU UNE VIDÉO ===
+1. Garde Obsidian ouvert.
+2. Dans Firefox, clic droit sur une image ou une vidéo.
+3. « Envoyer vers un moodboard », puis choisis le moodboard
+   (ou « Nouveau moodboard… » pour en créer un).
+Le média apparaît sur le moodboard. Une vidéo YouTube peut prendre un peu plus de temps.
+
+=== 3. MOODBOARD COMMUN, EN DIRECT ===
+Pour travailler à plusieurs sur le même moodboard, chacun dans son Obsidian.
+Gratuit jusqu'à 3 personnes et 1 Go. Passe par le service Relay (relay.md).
+
+La personne qui INVITE (une seule fois) :
+1. Dans Obsidian, Ctrl+P > « Relay: Open settings », puis connecte-toi.
+2. Sous « Relay Servers », ouvre ton serveur (la roue dentée).
+3. « Share local folder » > choisis « Moodboard commun » > « Share ».
+   Laisse « Private » désactivé.
+4. Dans « Sharing », affiche la « Share Key » (l'œil), copie-la et envoie-la en privé.
+
+La personne INVITÉE (une seule fois) :
+1. Ctrl+P > « Relay: Open settings », puis connecte-toi avec ton propre compte.
+2. Colle la clé dans « Enter share key » > « Join ».
+3. Ouvre le serveur dans la liste. À côté de « Moodboard commun », clique sur
+   « Add to vault » (la flèche vers le bas). IMPORTANT : garde le nom
+   « Moodboard commun » et l'emplacement à la racine du coffre, sinon les images
+   ne s'afficheront pas. Puis « Confirm ».
+
+Ensuite, ouvrez tous les deux « Moodboard commun ». Dans Firefox : clic droit >
+« Envoyer vers un moodboard » > « Moodboard commun ». L'autre le voit arriver.
+Seul ce dossier est partagé : vos autres moodboards restent privés.
+
+=== 4. MONTRER UN MOODBOARD SANS OBSIDIAN ===
+Ouvre le moodboard dans Obsidian. En haut à droite, il y a deux boutons :
+- Le globe : crée un lien et le copie. La première fois, une page vérifie que tu es humain.
+- Le fichier : crée une page web (.html) à envoyer comme tu veux.
+La personne peut voir le moodboard, pas le modifier.
+
+=== EN CAS DE PROBLÈME ===
+- « Obsidian est fermé » dans le menu : ouvre Obsidian, coffre « Moodboard ».
+- Obsidian est ouvert mais rien ne marche : Paramètres > Plugins tiers,
+  vérifie que « Moodboard Bridge », « Share Note » et « Relay » sont activés.
+- « Aucune image ni vidéo trouvée » : recharge la page (F5) et réessaie.
+- L'installation affiche « À régler » : suis l'indication, puis relance INSTALLER.bat.
+
+=== BON À SAVOIR ===
+- Tout reste sur ton ordinateur, sauf le moodboard commun (stocké chez Relay) et
+  les liens (note.sx). Évite d'y mettre du contenu sensible.
+- Tes moodboards sont dans le dossier Obsidian\Moodboard de ton compte Windows.
+- Mise à jour : relance INSTALLER.bat du nouveau dossier, tes moodboards sont conservés.
+- Les vidéos protégées (Netflix, comptes privés) ne sont ajoutées que sous forme de lien.
