@@ -77,7 +77,7 @@ try {
   }
   Write-Host "   $Coffre"
 
-  Write-Etape 'Extension Firefox'
+  Write-Etape 'Extensions Firefox et Chrome'
   Add-Type -AssemblyName System.IO.Compression.FileSystem
   $xpi = $null
   foreach ($f in Get-ChildItem $Paquet -Filter *.xpi) {
@@ -91,17 +91,28 @@ try {
     if ($bon -and $signe) { $xpi = $f.FullName }
     else { $Problemes += "$($f.Name) n'est pas la bonne extension, ou n'est pas signée par Mozilla : ignorée." }
   }
+  # Chrome n'accepte pas d'installation automatique : on dépose l'extension dans
+  # un dossier fixe, que l'utilisateur charge lui-même (voir LISEZ-MOI.txt).
+  $sourceChrome = Join-Path $Paquet 'Extension Chrome'
+  $dossierChrome = Join-Path $env:USERPROFILE 'Obsidian\Extension Chrome'
+  if (Test-Path -LiteralPath $sourceChrome) {
+    New-Item -ItemType Directory -Force $dossierChrome | Out-Null
+    Copy-Item (Join-Path $sourceChrome '*') $dossierChrome -Force
+    Write-Host "   Chrome : $dossierChrome"
+  }
+  $chrome = Find-Exe "$env:ProgramFiles\Google\Chrome\Application\chrome.exe", "${env:ProgramFiles(x86)}\Google\Chrome\Application\chrome.exe", "$env:LOCALAPPDATA\Google\Chrome\Application\chrome.exe"
   $firefox = Find-Exe "$env:ProgramFiles\Mozilla Firefox\firefox.exe", "${env:ProgramFiles(x86)}\Mozilla Firefox\firefox.exe", "$env:LOCALAPPDATA\Mozilla Firefox\firefox.exe"
-  if (-not $firefox) { $Problemes += 'Firefox est introuvable : installe-le, puis relance.' }
-  if (-not $xpi) { $Problemes += 'Le fichier .xpi signé manque : mets-le à côté de INSTALLER.bat, puis relance.' }
+  if (-not $firefox -and -not $chrome) { $Problemes += 'Ni Firefox ni Chrome trouvé : installe l''un des deux, puis relance.' }
+  if ($firefox -and -not $xpi) { $Problemes += 'Le fichier .xpi signé manque : mets-le à côté de INSTALLER.bat, puis relance.' }
   if ($xpi) { Write-Host "   $(Split-Path $xpi -Leaf)" }
 
   if (-not $FichiersSeulement) {
     if (Find-Obsidian) { Start-Process 'obsidian://open?vault=Moodboard' }
     if ($firefox -and $xpi) { Start-Process $firefox "`"$xpi`"" }
-    Write-Host "`nIl te reste deux clics :" -ForegroundColor Green
+    Write-Host "`nIl te reste à faire :" -ForegroundColor Green
     Write-Host '  1. Dans Obsidian : « Faire confiance à l''auteur et activer les plugins ».'
-    Write-Host '  2. Dans Firefox : « Ajouter ».'
+    if ($firefox) { Write-Host '  2. Dans Firefox : « Ajouter ».' }
+    if ($chrome) { Write-Host '  Pour Chrome : suis la partie « CHROME » de LISEZ-MOI.txt.' }
   }
 } catch {
   $Problemes += "Erreur : $($_.Exception.Message)"

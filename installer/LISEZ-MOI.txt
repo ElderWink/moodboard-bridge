@@ -1,20 +1,46 @@
-﻿MOODBOARD : ENVOYER DES IMAGES ET VIDEOS DE FIREFOX VERS OBSIDIAN
+﻿MOODBOARD : ENVOYER DES IMAGES ET VIDEOS VERS OBSIDIAN
 (Windows 10 ou 11)
 
 === 1. INSTALLER ===
-Il faut avoir Firefox, à jour. Le reste s'installe tout seul.
+Il faut avoir Firefox ou Chrome, à jour. Le reste s'installe tout seul.
 
 1. Extrais d'abord tout le ZIP (clic droit > Extraire tout).
 2. Double-clique sur INSTALLER.bat et attends la fin (quelques minutes).
    Écran bleu de Windows ? « Informations complémentaires » > « Exécuter quand même ».
 3. Obsidian s'ouvre : clique sur « Faire confiance à l'auteur et activer les plugins ».
-4. Firefox s'ouvre : clique sur « Ajouter » pour installer l'extension.
-   Rien ne s'affiche ? Glisse le fichier .xpi de ce dossier dans une fenêtre Firefox.
-5. Recharge les onglets déjà ouverts dans Firefox (touche F5).
+4. Ajoute l'extension à ton navigateur : voir juste en dessous.
+5. Recharge les onglets déjà ouverts (touche F5).
+
+--- L'EXTENSION : BOUTIQUE OU INSTALLATION MANUELLE ? ---
+Regarde d'abord si elle est dans la boutique de ton navigateur : c'est le plus
+simple, et elle se met à jour toute seule. Si elle n'y est pas encore, ou si la
+page affiche une erreur, c'est qu'elle n'y est pas encore publiée.
+Installe-la alors à la main : c'est la même extension.
+
+FIREFOX
+Boutique : https://addons.mozilla.org/firefox/addon/vers-mon-moodboard-obsidian/
+À la main :
+1. L'installateur ouvre Firefox : clique sur « Ajouter ».
+2. Rien ne s'affiche ? Glisse le fichier .xpi de ce dossier dans une fenêtre Firefox.
+La version du .xpi peut être plus ancienne que celle de la boutique : elle
+fonctionne pareil. Firefox passera normalement seul à la version de la boutique
+quand elle sera validée.
+
+CHROME
+Boutique : cherche « Moodboard Bridge » sur https://chromewebstore.google.com
+À la main :
+1. Lance d'abord INSTALLER.bat : il copie l'extension dans le dossier
+   Obsidian\Extension Chrome de ton compte Windows.
+2. Dans Chrome, tape chrome://extensions dans la barre d'adresse.
+3. Active « Mode développeur » (en haut à droite).
+4. Clique sur « Charger l'extension non empaquetée » et choisis ce dossier
+   (en général C:\Users\TON-NOM\Obsidian\Extension Chrome).
+Ne supprime pas et ne déplace pas ce dossier : Chrome s'en sert en permanence.
+Si Chrome propose de désactiver les extensions en mode développeur, garde-la.
 
 === 2. ENVOYER UNE IMAGE OU UNE VIDÉO ===
 1. Garde Obsidian ouvert.
-2. Dans Firefox, clic droit sur une image ou une vidéo.
+2. Dans ton navigateur, clic droit sur une image ou une vidéo.
 3. « Envoyer vers un moodboard », puis choisis le moodboard
    (ou « Nouveau moodboard… » pour en créer un).
 Le média apparaît sur le moodboard. Une vidéo YouTube peut prendre un peu plus de temps.
@@ -38,7 +64,7 @@ La personne INVITÉE (une seule fois) :
    « Moodboard commun » et l'emplacement à la racine du coffre, sinon les images
    ne s'afficheront pas. Puis « Confirm ».
 
-Ensuite, ouvrez tous les deux « Moodboard commun ». Dans Firefox : clic droit >
+Ensuite, ouvrez tous les deux « Moodboard commun ». Dans le navigateur : clic droit >
 « Envoyer vers un moodboard » > « Moodboard commun ». L'autre le voit arriver.
 Seul ce dossier est partagé : vos autres moodboards restent privés.
 
@@ -52,12 +78,27 @@ La personne peut voir le moodboard, pas le modifier.
 - « Obsidian est fermé » dans le menu : ouvre Obsidian, coffre « Moodboard ».
 - Obsidian est ouvert mais rien ne marche : Paramètres > Plugins tiers,
   vérifie que « Moodboard Bridge », « Share Note » et « Relay » sont activés.
+- Le menu n'apparaît pas : vérifie que l'extension est activée (about:addons dans
+  Firefox, chrome://extensions dans Chrome), puis recharge la page.
 - « Aucune image ni vidéo trouvée » : recharge la page (F5) et réessaie.
 - L'installation affiche « À régler » : suis l'indication, puis relance INSTALLER.bat.
+
+=== METTRE À JOUR ===
+Télécharge le dernier « Moodboard-installation.zip », extrais-le, ferme Obsidian et
+relance INSTALLER.bat. Tes moodboards et tes réglages sont conservés.
+https://github.com/ElderWink/moodboard-bridge/releases/latest
+
+Pour l'extension :
+- Installée depuis la boutique : rien à faire.
+- Firefox, à la main : ouvre le nouveau .xpi et clique sur « Ajouter ».
+- Chrome, à la main : après INSTALLER.bat, va dans chrome://extensions et clique
+  sur la flèche ronde de l'extension.
+- Chrome, quand elle arrive dans la boutique : supprime d'abord la version manuelle
+  dans chrome://extensions, puis installe celle de la boutique. Sinon, tu auras
+  l'extension en double.
 
 === BON À SAVOIR ===
 - Tout reste sur ton ordinateur, sauf le moodboard commun (stocké chez Relay) et
   les liens (note.sx). Évite d'y mettre du contenu sensible.
 - Tes moodboards sont dans le dossier Obsidian\Moodboard de ton compte Windows.
-- Mise à jour : relance INSTALLER.bat du nouveau dossier, tes moodboards sont conservés.
 - Les vidéos protégées (Netflix, comptes privés) ne sont ajoutées que sous forme de lien.
