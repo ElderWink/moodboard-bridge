@@ -1,38 +1,42 @@
 # Moodboard Bridge
 
-Right-click an image or video on a website in Firefox and send it to the Canvas moodboard of your choice in Obsidian.
+Right-click an image or video on a website in Firefox or Chrome and send it to the Canvas moodboard of your choice in Obsidian.
 
 *[Version française plus bas](#français).*
 
 ## Features
 
-- Send images and videos from Firefox to any Canvas in your vault. Cards are arranged in columns without overlapping.
+- Send images and videos from Firefox or Chrome to any Canvas in your vault. Cards are arranged in columns without overlapping.
 - Export a moodboard as a single, self-contained web page.
 - Share a moodboard as a link, with the [Share Note](https://github.com/alangrainger/share-note) plugin.
 - Works in folders shared with [Relay](https://relay.md), so several people can fill the same moodboard. Media is stored next to the Canvas, inside the shared folder.
 
-The interface is in French or English. The Firefox extension is in French only for now.
+The interface is in French or English. The browser extensions are in French only for now.
 
 ## Requirements
 
 - Obsidian on desktop. Developed and tested on Windows.
-- The Firefox extension: download the `.xpi` file from the [latest release](https://github.com/ElderWink/moodboard-bridge/releases/latest) and open it in Firefox. Its source is in [`firefox-extension`](firefox-extension).
+- A browser extension, for Firefox or Chrome:
+  - **Firefox:** download the `.xpi` file from the [latest release](https://github.com/ElderWink/moodboard-bridge/releases/latest) and open it in Firefox. Its source is in [`firefox-extension`](firefox-extension).
+  - **Chrome:** download `moodboard-chrome-1.0.0.zip` from the [latest release](https://github.com/ElderWink/moodboard-bridge/releases/latest) and extract it to a folder you will keep. Open `chrome://extensions`, turn on **Developer mode**, click **Load unpacked** and select that folder. Its source is in [`chrome-extension`](chrome-extension).
 - Optional: [yt-dlp](https://github.com/yt-dlp/yt-dlp), to save streamed videos. Without it, a link card is added instead.
 - Optional: [ffmpeg](https://ffmpeg.org), to convert videos when sharing as a link.
 
 ## Usage
 
 1. Keep Obsidian open.
-2. In Firefox, right-click an image or video and select **Envoyer vers un moodboard**, then choose a moodboard.
+2. In your browser, right-click an image or video and select **Envoyer vers un moodboard**, then choose a moodboard.
 3. To share, open the moodboard and use the two buttons at the top right.
 
 ## Disclosures
 
-- **Local server.** While enabled, the plugin listens on `127.0.0.1:27183` to receive media from the Firefox extension. It is not reachable from other devices. Requests coming from websites are rejected.
+- **Local server.** While enabled, the plugin listens on `127.0.0.1:27183` to receive media from the browser extension. It is not reachable from other devices. Requests coming from websites are rejected.
 - **Network use.** For streamed videos, the plugin runs yt-dlp, which contacts the website hosting the video. YouTube cards in shared boards are embedded from `youtube-nocookie.com`. Sharing as a link is done by the separate Share Note plugin, which uploads the board to its own service. The plugin itself has no telemetry.
 - **External programs.** The plugin runs `yt-dlp`, `ffmpeg` and `ffprobe` if they are already installed. It never downloads or installs them.
 - **Files outside the vault.** The plugin looks for these programs in the WinGet folder of your user account, and uses a temporary folder during downloads and conversions, deleted afterwards.
 - **Accounts.** None are required. Share Note and Relay are optional third-party services with their own terms.
+
+See also the [privacy policy](PRIVACY.md) of the browser extensions.
 
 Only save media you have the right to use.
 
@@ -44,12 +48,14 @@ The [latest release](https://github.com/ElderWink/moodboard-bridge/releases/late
 
 ## Français
 
-Clic droit sur une image ou une vidéo dans Firefox pour l'envoyer vers le moodboard (Canvas) de ton choix dans Obsidian.
+Clic droit sur une image ou une vidéo dans Firefox ou Chrome pour l'envoyer vers le moodboard (Canvas) de ton choix dans Obsidian.
 
 **Installation simple (Windows) :** télécharge `Moodboard-installation.zip` depuis la [dernière version](https://github.com/ElderWink/moodboard-bridge/releases/latest), extrais-le, puis lance `INSTALLER.bat`. Le guide complet est dans `LISEZ-MOI.txt`.
+
+**Chrome :** télécharge `moodboard-chrome-1.0.0.zip` depuis la dernière version et extrais-le dans un dossier à conserver. Dans `chrome://extensions`, active le **Mode développeur**, clique sur **Charger l'extension non empaquetée** et choisis ce dossier. Recharge ensuite les pages déjà ouvertes.
 
 **Installation avec Claude Code :** copie le texte de [PROMPT.md](PROMPT.md).
 
 ## License
 
-[MIT](LICENSE). Not affiliated with Obsidian or Mozilla.
+[MIT](LICENSE). Not affiliated with Obsidian, Mozilla or Google.
