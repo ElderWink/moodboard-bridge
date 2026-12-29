@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "Moodboard Bridge pour Obsidian",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "description": "Clic droit sur une image ou une vidéo pour l'envoyer vers un moodboard Obsidian. Nécessite le plugin Moodboard Bridge.",
   "homepage_url": "https://github.com/ElderWink/moodboard-bridge",
   "minimum_chrome_version": "120",

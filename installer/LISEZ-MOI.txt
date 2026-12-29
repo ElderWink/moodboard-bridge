@@ -22,8 +22,8 @@ Boutique : https://addons.mozilla.org/firefox/addon/vers-mon-moodboard-obsidian/
 À la main :
 1. L'installateur ouvre Firefox : clique sur « Ajouter ».
 2. Rien ne s'affiche ? Glisse le fichier .xpi de ce dossier dans une fenêtre Firefox.
-La version du .xpi peut être plus ancienne que celle de la boutique : elle
-fonctionne pareil. Firefox passera normalement seul à la version de la boutique
+La version du .xpi peut être plus ancienne que celle de la boutique. Avant la
+1.0.4, certaines vidéos Instagram ne s'enregistrent pas. Firefox passera normalement seul à la version de la boutique
 quand elle sera validée.
 
 CHROME
@@ -101,4 +101,6 @@ Pour l'extension :
 - Tout reste sur ton ordinateur, sauf le moodboard commun (stocké chez Relay) et
   les liens (note.sx). Évite d'y mettre du contenu sensible.
 - Tes moodboards sont dans le dossier Obsidian\Moodboard de ton compte Windows.
-- Les vidéos protégées (Netflix, comptes privés) ne sont ajoutées que sous forme de lien.
+- Les vidéos protégées (Netflix, etc.) ne sont ajoutées que sous forme de lien.
+- Instagram : sois connecté dans ton navigateur. Si une vidéo ne peut pas être
+  récupérée, un message s'affiche et rien n'est ajouté.

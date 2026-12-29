@@ -80,7 +80,12 @@ async function handleClick (info, tab) {
   }
   const params = { board: board.path, title: media.title || '' }
 
-  const blob = await download(media.urls, inPage)
+  let blob = await download(media.urls, inPage)
+  if (!blob && media.kind === 'video' && /^https:\/\/www\.instagram\.com\//.test(media.page || '')) {
+    const urls = await inPage({ type: 'instagram', url: media.page, duration: media.duration })
+      .catch(e => { console.debug('Instagram n’a pas donné la vidéo', e); return [] })
+    blob = await download(urls, inPage)
+  }
   if (blob) {
     await api('POST', '/media', params, blob)
     return notify(`Ajouté à « ${board.name} »`)
@@ -89,6 +94,9 @@ async function handleClick (info, tab) {
     // Vidéo diffusée en flux : c'est Obsidian qui la télécharge, via yt-dlp.
     await api('POST', '/stream', { ...params, url: media.page })
     return notify(`Vidéo en cours de téléchargement vers « ${board.name} »`)
+  }
+  if (media.kind === 'video' && !media.page) {
+    throw new Error('Publication introuvable. Ouvre la vidéo sur sa propre page, puis refais le clic droit.')
   }
   throw new Error('Ce site empêche de récupérer ce média.')
 }

@@ -62,22 +62,63 @@ function imageOf (img) {
   return { kind: 'image', urls: [...new Set(urls)] }
 }
 
+// Adresse d'une publication précise, avec ou sans le pseudo devant (/p/ABC, /pseudo/p/ABC).
+const POST = /^https?:\/\/[^/]+(?=\/)[^?#]*(\/status\/\d+|\/(p|reel|reels|tv)\/[\w-]+|\/stories\/[^/]+\/\d+|\/video\/\d+|\/comments\/\w+)/
+
 // Sur un fil d'actualité, l'adresse utile est celle de la publication, pas de la page.
 function postUrl (el) {
-  const pattern = /^https?:\/\/[^/]+\/.*(\/status\/\d+|\/(p|reel|reels|tv)\/[\w-]+|\/video\/\d+|\/comments\/\w+)/
-  if (pattern.test(location.href)) return location.href
-  for (let node = el, i = 0; node && i < 25; node = node.parentElement, i++) {
-    const link = [...node.querySelectorAll('a[href]')].find(a => pattern.test(a.href))
+  if (POST.test(location.href)) return location.href
+  for (let node = el, i = 0; node && i < 40; node = node.parentElement, i++) {
+    const link = [...node.querySelectorAll('a[href]')].find(a => POST.test(a.href))
     if (link) return link.href
     if (node.localName === 'article') break
   }
-  return location.href
+  // Une page d'accueil ne désigne aucune vidéo : l'envoyer ne servirait à rien.
+  const feed = location.pathname === '/' || location.hostname === 'www.instagram.com'
+  return feed ? null : location.href
+}
+
+/* ---------- Instagram ---------- */
+
+// Le code d'une publication est son numéro écrit en base 64.
+// Les comptes privés ajoutent une clé après les 11 premiers caractères.
+function instagramId (url) {
+  const { pathname } = new URL(url)
+  const story = pathname.match(/^\/stories\/[^/]+\/(\d+)/)
+  if (story) return story[1]
+  const code = pathname.match(/\/(?:p|reel|reels|tv)\/([\w-]+)/)?.[1]
+  if (!code) return null
+  const digits = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-_'
+  return [...code.slice(0, 11)].reduce((n, c) => n * 64n + BigInt(digits.indexOf(c)), 0n).toString()
+}
+
+// Dans un carrousel, la durée permet de retrouver la vidéo affichée.
+function instagramVideos (item, duration) {
+  const gap = v => Math.abs((v.video_duration || 0) - (duration || 0))
+  const video = [item, ...(item.carousel_media || [])]
+    .filter(v => v.video_versions?.length)
+    .sort((a, b) => gap(a) - gap(b))[0]
+  if (!video) return []
+  return [...new Set([...video.video_versions].sort((a, b) => b.width - a.width).map(v => v.url))]
+}
+
+// Demande la vidéo à Instagram depuis la page, donc avec la session déjà ouverte.
+async function askInstagram ({ url, duration }) {
+  const id = location.hostname === 'www.instagram.com' && instagramId(url)
+  if (!id) return []
+  const res = await fetch(`https://www.instagram.com/api/v1/media/${id}/info/`, {
+    credentials: 'include',
+    headers: { 'X-IG-App-ID': '936619743392459' }
+  })
+  if (!res.ok) throw new Error('HTTP ' + res.status)
+  const item = (await res.json()).items?.[0]
+  return item ? instagramVideos(item, duration) : []
 }
 
 function videoOf (video) {
   const urls = [video.currentSrc, video.src, ...[...video.querySelectorAll('source')].map(s => s.src)].filter(Boolean)
   const direct = [...new Set(urls)].filter(u => /^(https?|data):/.test(u) && !/\.(m3u8|mpd)(\?|$)/.test(u))
-  return { kind: 'video', urls: direct, page: postUrl(video) }
+  return { kind: 'video', urls: direct, page: postUrl(video), duration: video.duration }
 }
 
 function backgroundOf (el) {
@@ -126,6 +167,7 @@ async function answer (msg) {
     const media = findMedia()
     return media && { ...media, title: document.title }
   }
+  if (msg.type === 'instagram') return askInstagram(msg)
   if (msg.type === 'fetch') {
     // Second essai, avec l'identité de la page : certains sites refusent le premier.
     const res = await fetch(msg.url, { credentials: msg.url.startsWith('blob:') ? 'same-origin' : 'include' })

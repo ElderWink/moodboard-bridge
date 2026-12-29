@@ -17,9 +17,9 @@ The interface is in French or English. The browser extensions are in French only
 
 - Obsidian on desktop. Developed and tested on Windows.
 - A browser extension, for Firefox or Chrome. Check the browser's store first ([Firefox Add-ons](https://addons.mozilla.org/firefox/addon/vers-mon-moodboard-obsidian/), or search for "Moodboard Bridge" on the [Chrome Web Store](https://chromewebstore.google.com)). If it is not listed there yet, it is still waiting for approval or submission, so install it manually:
-  - **Firefox:** download the `.xpi` file from the [latest release](https://github.com/ElderWink/moodboard-bridge/releases/latest) and open it in Firefox. It may be older than the source, but works the same way. Its source is in [`firefox-extension`](firefox-extension).
-  - **Chrome:** download `moodboard-chrome-1.0.0.zip` from the [latest release](https://github.com/ElderWink/moodboard-bridge/releases/latest) and extract it to a folder you will keep. Open `chrome://extensions`, turn on **Developer mode**, click **Load unpacked** and select that folder. Its source is in [`chrome-extension`](chrome-extension).
-- Optional: [yt-dlp](https://github.com/yt-dlp/yt-dlp), to save streamed videos. Without it, a link card is added instead.
+  - **Firefox:** download the `.xpi` file from the [latest release](https://github.com/ElderWink/moodboard-bridge/releases/latest) and open it in Firefox. It may be older than the source: versions before 1.0.4 cannot save some Instagram videos. Its source is in [`firefox-extension`](firefox-extension).
+  - **Chrome:** download `moodboard-chrome-1.0.1.zip` from the [latest release](https://github.com/ElderWink/moodboard-bridge/releases/latest) and extract it to a folder you will keep. Open `chrome://extensions`, turn on **Developer mode**, click **Load unpacked** and select that folder. Its source is in [`chrome-extension`](chrome-extension).
+- Optional: [yt-dlp](https://github.com/yt-dlp/yt-dlp), to save streamed videos. Without it, a link card is added instead (nothing is added for Instagram, where the card would only show a login page).
 - Optional: [ffmpeg](https://ffmpeg.org), to convert videos when sharing as a link.
 
 ## Usage
@@ -31,7 +31,7 @@ The interface is in French or English. The browser extensions are in French only
 ## Disclosures
 
 - **Local server.** While enabled, the plugin listens on `127.0.0.1:27183` to receive media from the browser extension. It is not reachable from other devices. Requests coming from websites are rejected.
-- **Network use.** For streamed videos, the plugin runs yt-dlp, which contacts the website hosting the video. YouTube cards in shared boards are embedded from `youtube-nocookie.com`. Sharing as a link is done by the separate Share Note plugin, which uploads the board to its own service. The plugin itself has no telemetry.
+- **Network use.** For Instagram videos, the browser extension first asks Instagram for the file, using your existing session on that site. For other streamed videos, or if that fails, the plugin runs yt-dlp, which contacts the website hosting the video. YouTube cards in shared boards are embedded from `youtube-nocookie.com`. Sharing as a link is done by the separate Share Note plugin, which uploads the board to its own service. The plugin itself has no telemetry.
 - **External programs.** The plugin runs `yt-dlp`, `ffmpeg` and `ffprobe` if they are already installed. It never downloads or installs them.
 - **Files outside the vault.** The plugin looks for these programs in the WinGet folder of your user account, and uses a temporary folder during downloads and conversions, deleted afterwards.
 - **Accounts.** None are required. Share Note and Relay are optional third-party services with their own terms.
@@ -54,7 +54,7 @@ Clic droit sur une image ou une vidéo dans Firefox ou Chrome pour l'envoyer ver
 
 **Extensions :** regarde d'abord dans la boutique de ton navigateur. Si l'extension n'y est pas encore, elle n'a pas encore été validée ou envoyée : installe-la à la main. Pour Firefox, ouvre le fichier `.xpi` de la dernière version avec Firefox.
 
-**Chrome, à la main :** télécharge `moodboard-chrome-1.0.0.zip` depuis la dernière version et extrais-le dans un dossier à conserver. Dans `chrome://extensions`, active le **Mode développeur**, clique sur **Charger l'extension non empaquetée** et choisis ce dossier. Recharge ensuite les pages déjà ouvertes.
+**Chrome, à la main :** télécharge `moodboard-chrome-1.0.1.zip` depuis la dernière version et extrais-le dans un dossier à conserver. Dans `chrome://extensions`, active le **Mode développeur**, clique sur **Charger l'extension non empaquetée** et choisis ce dossier. Recharge ensuite les pages déjà ouvertes.
 
 **Installation avec Claude Code :** copie le texte de [PROMPT.md](PROMPT.md).
 

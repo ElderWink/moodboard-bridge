@@ -61,6 +61,7 @@ const EN = {
   'export impossible sur ce type de coffre': 'export is not supported for this type of vault',
   'Page web créée : envoie ce fichier à qui tu veux.': 'Web page created. Send this file to anyone.',
   'Vidéo ajoutée à « %s »': 'Video added to "%s"',
+  'Vidéo Instagram non téléchargeable : rien n’a été ajouté.': 'The Instagram video could not be downloaded, so nothing was added.',
   'Vidéo non téléchargeable : son lien a été ajouté à « %s »': 'Video could not be downloaded, so its link was added to "%s"',
   'Moodboard : le port %s est déjà pris, Firefox ne pourra rien envoyer. Un autre coffre Obsidian est peut-être ouvert.': 'Moodboard: port %s is already in use, so Firefox cannot send anything. Another vault may be open.'
 }
@@ -257,6 +258,10 @@ module.exports = class MoodboardPlugin extends Plugin {
       this.server.closeAllConnections?.()
     }
     this.children.forEach(c => c.kill())
+    // Libère la mémoire des vidéos converties pour le partage.
+    this.converted.forEach(job => job.then(({ src }) => {
+      if (src?.startsWith('blob:')) URL.revokeObjectURL(src)
+    }, () => {}))
   }
 
   run (promise) {
@@ -420,6 +425,11 @@ module.exports = class MoodboardPlugin extends Plugin {
       new Notice(tr('Vidéo ajoutée à « %s »', board.basename))
     } catch (e) {
       console.error('[Moodboard]', e)
+      // Une carte Instagram n'afficherait que la fenêtre de connexion.
+      if (/(^|\.)instagram\.com$/.test(new URL(url).hostname)) {
+        new Notice(tr('Vidéo Instagram non téléchargeable : rien n’a été ajouté.'), 8000)
+        return
+      }
       await this.addLink(board, url)
       new Notice(tr('Vidéo non téléchargeable : son lien a été ajouté à « %s »', board.basename), 8000)
     } finally {
